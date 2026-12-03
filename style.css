@@ -171,3 +171,41 @@ input:focus { border-color: var(--amarelo); outline: none; }
 #j-status.acertou { color: var(--verde); }
 #j-status.errou { color: var(--coral); }
 
+/* ---------- placar e pódio ---------- */
+.placar { list-style: none; padding: 0; margin: 16px 0 24px; display: grid; gap: 6px; }
+.placar li {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  gap: 8px;
+  align-items: center;
+  background: var(--painel);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.placar li.eu { outline: 2px solid var(--amarelo); }
+.placar .ganho { color: var(--verde); font-size: .85rem; margin-right: 8px; }
+.placar .pos { color: var(--suave); }
+
+.podio { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 28px 0; min-height: 260px; }
+.degrau { flex: 1; max-width: 190px; text-align: center; }
+.degrau .nome { font-weight: 800; font-size: 1.1rem; overflow-wrap: anywhere; }
+.degrau .pts { color: var(--suave); font-weight: 700; margin-bottom: 8px; }
+.degrau .bloco {
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  font-weight: 900;
+  color: var(--escuro);
+  border-radius: 10px 10px 0 0;
+}
+.degrau.p1 .bloco { height: 170px; background: var(--amarelo); }
+.degrau.p2 .bloco { height: 120px; background: #cfd8dc; }
+.degrau.p3 .bloco { height: 85px; background: #d8955a; }
+.degrau.eu .nome { color: var(--amarelo); }
+.podio.animar .degrau .bloco { animation: subir .7s cubic-bezier(.2, .8, .3, 1) both; }
+.podio.animar .degrau.p1 .bloco { animation-delay: .5s; }
+.podio.animar .degrau.p2 .bloco { animation-delay: .25s; }
+@keyframes subir { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
+@media (prefers-reduced-motion: reduce) { .podio.animar .degrau .bloco { animation: none; } }
+
