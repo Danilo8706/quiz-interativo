@@ -120,4 +120,39 @@ function broadcast(room) {
   for (const [pid, res] of room.clients) {
     res.write(`data: ${JSON.stringify(view(room, pid))}\n\n`);
   }
+}/* ---------- fluxo do jogo ---------- */
+function startQuestion(room) {
+  room.status = "question";
+  room.qEnd = Date.now() + room.time * 1000;
+  for (const p of room.players.values()) {
+    p.answer = null;
+    p.gain = 0;
+  }
+  clearTimeout(room.timer);
+  room.timer = setTimeout(() => reveal(room), room.time * 1000 + 300);
+  broadcast(room);
+}
+
+function reveal(room) {
+  if (room.status !== "question") return;
+  clearTimeout(room.timer);
+  const q = room.questions[room.qIndex];
+  for (const p of room.players.values()) {
+    p.gain = p.answer === q.correct ? q.points : 0;
+    p.score += p.gain;
+  }
+  room.status = "reveal";
+  room.qEnd = Date.now() + REVEAL_MS;
+  room.timer = setTimeout(() => nextQuestion(room), REVEAL_MS);
+  broadcast(room);
+}
+
+function nextQuestion(room) {
+  room.qIndex++;
+  if (room.qIndex >= room.questions.length) {
+    room.status = "finished";
+    broadcast(room);
+  } else {
+    startQuestion(room);
+  }
 }
