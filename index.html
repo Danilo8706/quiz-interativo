@@ -16,3 +16,40 @@
       <div class="pilha">
         <button id="btn-ir-criar" class="btn grande">Criar uma sala</button>
         <button id="btn-ir-entrar" class="btn grande sec">Entrar em uma sala</button>
+      </div>
+    </section>
+
+    <!-- Criar sala -->
+    <section id="tela-criar" class="tela hidden">
+      <h2>Criar uma sala</h2>
+      <form id="form-criar" autocomplete="off">
+        <div class="grade">
+          <label>Seu nome
+            <input id="c-nome" maxlength="20" required>
+          </label>
+          <label>Código da sala
+            <span class="com-botao">
+              <input id="c-codigo" maxlength="10" required placeholder="Ex.: TURMA7">
+              <button type="button" id="btn-gerar" class="btn mini sec">Gerar</button>
+            </span>
+          </label>
+          <label>Quantidade de jogadores
+            <input id="c-max" type="number" min="1" max="50" value="10" required>
+          </label>
+          <label>Tempo por pergunta (segundos)
+            <input id="c-tempo" type="number" min="5" max="300" value="20" required>
+          </label>
+          <label>Quantidade de perguntas
+            <input id="c-qtd" type="number" min="1" max="50" value="3" required>
+          </label>
+        </div>
+
+        <div id="lista-perguntas"></div>
+
+        <p id="erro-criar" class="erro" role="alert"></p>
+        <div class="linha">
+          <button type="button" class="btn sec" data-voltar>Voltar</button>
+          <button type="submit" class="btn">Criar sala</button>
+        </div>
+      </form>
+    </section>
