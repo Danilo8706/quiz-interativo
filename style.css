@@ -109,3 +109,20 @@ input:focus { border-color: var(--amarelo); outline: none; }
 .dica { font-size: .85rem; color: var(--suave); margin: 0 0 10px; }
 .pontos-campo { max-width: 180px; margin: 8px 0 0; }
 
+/* ---------- sala de espera ---------- */
+.placa-codigo {
+  display: inline-block;
+  background: var(--amarelo);
+  color: var(--escuro);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 12vw, 3.6rem);
+  letter-spacing: .18em;
+  padding: 8px 8px 8px calc(.18em + 20px);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 0 #b8940f;
+}
+.jogadores { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+.jogadores li { background: var(--painel-2); padding: 8px 14px; border-radius: 999px; font-weight: 700; }
+.jogadores li.dono { background: var(--azul); }
+
