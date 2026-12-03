@@ -72,4 +72,52 @@ function getPlayer(room, pid) {
   const player = room.players.get(pid);
   if (!player) throw new HttpError(403, "Jogador não encontrado nesta sala.");
   return player;
+}/* ---------- visão do jogo enviada aos clientes ---------- */
+function ranking(room) {
+  const list = [...room.players.values()].sort(
+    (a, b) => b.score - a.score || a.name.localeCompare(b.name)
+  );
+  let rank = 0;
+  return list.map((p, i) => {
+    if (i === 0 || p.score !== list[i - 1].score) rank = i + 1;
+    return { id: p.id, name: p.name, score: p.score, rank, gain: p.gain };
+  });
+}
+
+function view(room, pid) {
+  const me = room.players.get(pid);
+  const v = {
+    code: room.code,
+    status: room.status,
+    maxPlayers: room.maxPlayers,
+    time: room.time,
+    total: room.questions.length,
+    youId: pid,
+    isHost: pid === room.hostId,
+    players: [...room.players.values()].map((p) => ({
+      id: p.id,
+      name: p.name,
+      isHost: p.id === room.hostId,
+    })),
+  };
+
+  if (room.status === "question" || room.status === "reveal") {
+    const q = room.questions[room.qIndex];
+    v.q = { index: room.qIndex, text: q.text, options: q.options, points: q.points };
+    v.yourAnswer = me.answer;
+    v.answered = [...room.players.values()].filter((p) => p.answer !== null).length;
+    v.remainingMs = Math.max(0, room.qEnd - Date.now());
+    if (room.status === "reveal") {
+      v.correct = q.correct; // só é revelado depois do tempo
+      v.yourGain = me.gain;
+    }
+  }
+  if (room.status !== "lobby") v.ranking = ranking(room);
+  return v;
+}
+
+function broadcast(room) {
+  for (const [pid, res] of room.clients) {
+    res.write(`data: ${JSON.stringify(view(room, pid))}\n\n`);
+  }
 }
