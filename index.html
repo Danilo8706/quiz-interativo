@@ -53,3 +53,18 @@
         </div>
       </form>
     </section>
+
+    <!-- Entrar em sala -->
+    <section id="tela-entrar" class="tela hidden">
+      <h2>Entrar em uma sala</h2>
+      <form id="form-entrar" autocomplete="off">
+        <label>Código da sala
+          <input id="e-codigo" maxlength="10" required class="codigo-input">
+        </label>
+        <label>Seu nome
+          <input id="e-nome" maxlength="20" required>
+        </label>
+        <p id="erro-entrar" class="erro" role="alert"></p>
+        <div class="linha">
+          <button type="button" class="btn sec" data-voltar>Voltar</button>
+          <button type="submit" class="btn">Entrar</button>
