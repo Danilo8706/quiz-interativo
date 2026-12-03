@@ -1,0 +1,50 @@
+:root {
+  --fundo: #0d2a30;
+  --painel: #153a42;
+  --painel-2: #1d4b55;
+  --linha: #2b6571;
+  --texto: #f3efe2;
+  --suave: #a9c3c6;
+  --amarelo: #ffd23f;
+  --coral: #ff5a5f;
+  --azul: #3a86ff;
+  --verde: #2ec4a0;
+  --roxo: #9b5de5;
+  --laranja: #f28c28;
+  --escuro: #0b1f24;
+  --fonte: "Avenir Next", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  line-height: 1.4;
+}
+
+.app {
+  width: min(100% - 32px, 640px);
+  margin: 0 auto;
+  padding: 32px 0 64px;
+}
+
+.hidden { display: none !important; }
+
+h1, h2, h3 { margin: 0 0 12px; line-height: 1.1; }
+h2 { font-size: 1.9rem; font-weight: 800; }
+h3 { font-size: 1.1rem; margin-top: 24px; }
+
+.logo {
+  font-size: clamp(3rem, 14vw, 5.2rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--amarelo);
+  margin-top: 8vh;
+}
+.sub { color: var(--suave); margin: 0 0 20px; }
+.pilha { display: grid; gap: 12px; margin-top: 28px; }
+
