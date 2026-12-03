@@ -455,3 +455,138 @@ function renderJogo(s) {
       true
     );
   }
+  /* ---------- renderização ---------- */
+function renderizar() {
+  const s = estado;
+
+  if (s.status === "lobby") return renderLobby(s);
+  if (s.status === "finished") return renderFinal(s);
+
+  renderJogo(s);
+}
+
+function renderLobby(s) {
+  clearInterval(relogio);
+  mostrar("lobby");
+
+  $("l-codigo").textContent = s.code;
+  $("l-info").textContent = `${s.total} perguntas · ${s.time}s por pergunta`;
+  $("l-contagem").textContent = `(${s.players.length}/${s.maxPlayers})`;
+
+  const ul = $("l-jogadores");
+  ul.replaceChildren();
+
+  s.players.forEach((p) => {
+    const li = el(
+      "li",
+      p.isHost ? "dono" : "",
+      p.name +
+        (p.id === s.youId ? " (você)" : "") +
+        (p.isHost ? " · criador" : "")
+    );
+
+    ul.appendChild(li);
+  });
+
+  $("btn-iniciar").classList.toggle("hidden", !s.isHost);
+  $("l-espera").classList.toggle("hidden", s.isHost);
+}
+
+$("btn-iniciar").onclick = async () => {
+  try {
+    await api("start", sessao);
+  } catch (err) {
+    aviso(err.message);
+  }
+};
+
+function renderJogo(s) {
+  mostrar("jogo");
+
+  const q = s.q;
+  const revelando = s.status === "reveal";
+
+  $("j-progresso").textContent =
+    `Pergunta ${q.index + 1} de ${s.total}`;
+
+  $("j-pontos").textContent = `${q.points} pts`;
+  $("j-pergunta").textContent = q.text;
+
+  // opções
+  const box = $("j-opcoes");
+  box.replaceChildren();
+
+  q.options.forEach((texto, i) => {
+    const b = el("button", "opcao");
+
+    b.dataset.i = i;
+    b.type = "button";
+
+    b.append(
+      el("span", "forma", FORMAS[i]),
+      el("span", "", texto)
+    );
+
+    const respondeu = s.yourAnswer !== null;
+
+    b.disabled = revelando || respondeu;
+
+    if (revelando) {
+      if (i === s.correct) {
+        b.classList.add("certa");
+      } else if (i === s.yourAnswer) {
+        b.classList.add("errada");
+      } else {
+        b.classList.add("apagada");
+      }
+
+    } else if (respondeu) {
+      b.classList.add(
+        i === s.yourAnswer ? "escolhida" : "apagada"
+      );
+    }
+
+    b.onclick = () => responder(i);
+    box.appendChild(b);
+  });
+
+  // mensagem de status
+  const st = $("j-status");
+  st.className = "sub";
+
+  if (revelando) {
+    if (s.yourAnswer === null) {
+      st.textContent = "Você não respondeu a tempo.";
+      st.classList.add("errou");
+
+    } else if (s.yourGain > 0) {
+      st.textContent = `Acertou! +${s.yourGain} pontos`;
+      st.classList.add("acertou");
+
+    } else {
+      st.textContent = "Não foi dessa vez.";
+      st.classList.add("errou");
+    }
+
+  } else if (s.yourAnswer !== null) {
+    st.textContent =
+      `Resposta enviada. Aguardando os outros (${s.answered}/${s.players.length}).`;
+
+  } else {
+    st.textContent =
+      `Responderam: ${s.answered}/${s.players.length}`;
+  }
+
+  // placar parcial só na revelação
+  const placar = $("j-placar");
+
+  placar.classList.toggle("hidden", !revelando);
+
+  if (revelando) {
+    desenharPlacar(
+      placar,
+      s.ranking.slice(0, 5),
+      s.youId,
+      true
+    );
+  }
