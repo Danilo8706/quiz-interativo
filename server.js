@@ -248,4 +248,25 @@ const handlers = {
     else broadcast(room);
     return { ok: true };
   },
-};
+};function openEvents(req, res, url) {
+  const room = getRoom(url.searchParams.get("code"));
+  const pid = url.searchParams.get("pid");
+  getPlayer(room, pid);
+
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  });
+  res.write("retry: 2000\n\n");
+
+  const old = room.clients.get(pid);
+  if (old) old.end();
+  room.clients.set(pid, res);
+  res.write(`data: ${JSON.stringify(view(room, pid))}\n\n`);
+
+  req.on("close", () => {
+    if (room.clients.get(pid) === res) room.clients.delete(pid);
+  });
+}
