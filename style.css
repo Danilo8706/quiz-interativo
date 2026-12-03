@@ -209,3 +209,24 @@ input:focus { border-color: var(--amarelo); outline: none; }
 @keyframes subir { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
 @media (prefers-reduced-motion: reduce) { .podio.animar .degrau .bloco { animation: none; } }
 
+/* ---------- aviso ---------- */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 20px);
+  background: var(--coral);
+  color: #fff;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: .25s;
+}
+#toast.mostrar { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 480px) {
+  .grade { grid-template-columns: 1fr; }
+  .podio { gap: 6px; }
+}
