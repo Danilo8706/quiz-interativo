@@ -269,4 +269,38 @@ const handlers = {
   req.on("close", () => {
     if (room.clients.get(pid) === res) room.clients.delete(pid);
   });
+}/* ---------- servidor HTTP ---------- */
+function serveStatic(res, pathname) {
+  let rel = decodeURIComponent(pathname);
+  if (rel === "/") rel = "/index.html";
+  const file = path.normalize(path.join(PUBLIC, rel));
+  if (!file.startsWith(PUBLIC)) return sendJson(res, 403, { error: "Acesso negado." });
+  fs.readFile(file, (err, content) => {
+    if (err) return sendJson(res, 404, { error: "Não encontrado." });
+    res.writeHead(200, {
+      "Content-Type": MIME[path.extname(file)] || "application/octet-stream",
+    });
+    res.end(content);
+  });
 }
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  try {
+    if (req.method === "GET" && url.pathname === "/api/events") {
+      return openEvents(req, res, url);
+    }
+    if (req.method === "POST" && url.pathname.startsWith("/api/")) {
+      const action = url.pathname.slice(5);
+      if (!Object.hasOwn(handlers, action)) throw new HttpError(404, "Rota inexistente.");
+      const body = await readBody(req);
+      return sendJson(res, 200, handlers[action](body));
+    }
+    if (req.method === "GET") return serveStatic(res, url.pathname);
+    throw new HttpError(405, "Método não permitido.");
+  } catch (err) {
+    if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    console.error(err);
+    sendJson(res, 500, { error: "Erro interno do servidor." });
+  }
+});
