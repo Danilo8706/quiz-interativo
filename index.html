@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz em salas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- Tela inicial -->
+    <section id="tela-home" class="tela">
+      <h1 class="logo">Quiz<br>em salas</h1>
+      <p class="sub">Crie uma sala, passe o código para a turma e vença no placar.</p>
+      <div class="pilha">
+        <button id="btn-ir-criar" class="btn grande">Criar uma sala</button>
+        <button id="btn-ir-entrar" class="btn grande sec">Entrar em uma sala</button>
+      </div>
+    </section>
+
+    <!-- Criar sala -->
+    <section id="tela-criar" class="tela hidden">
+      <h2>Criar uma sala</h2>
+      <form id="form-criar" autocomplete="off">
+        <div class="grade">
+          <label>Seu nome
+            <input id="c-nome" maxlength="20" required>
+          </label>
+          <label>Código da sala
+            <span class="com-botao">
+              <input id="c-codigo" maxlength="10" required placeholder="Ex.: TURMA7">
+              <button type="button" id="btn-gerar" class="btn mini sec">Gerar</button>
+            </span>
+          </label>
+          <label>Quantidade de jogadores
+            <input id="c-max" type="number" min="1" max="50" value="10" required>
+          </label>
+          <label>Tempo por pergunta (segundos)
+            <input id="c-tempo" type="number" min="5" max="300" value="20" required>
+          </label>
+          <label>Quantidade de perguntas
+            <input id="c-qtd" type="number" min="1" max="50" value="3" required>
+          </label>
+        </div>
+
+        <div id="lista-perguntas"></div>
+
+        <p id="erro-criar" class="erro" role="alert"></p>
+        <div class="linha">
+          <button type="button" class="btn sec" data-voltar>Voltar</button>
+          <button type="submit" class="btn">Criar sala</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Entrar em sala -->
+    <section id="tela-entrar" class="tela hidden">
+      <h2>Entrar em uma sala</h2>
+      <form id="form-entrar" autocomplete="off">
+        <label>Código da sala
+          <input id="e-codigo" maxlength="10" required class="codigo-input">
+        </label>
+        <label>Seu nome
+          <input id="e-nome" maxlength="20" required>
+        </label>
+        <p id="erro-entrar" class="erro" role="alert"></p>
+        <div class="linha">
+          <button type="button" class="btn sec" data-voltar>Voltar</button>
+          <button type="submit" class="btn">Entrar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Sala de espera -->
+    <section id="tela-lobby" class="tela hidden">
+      <p class="sub">Código da sala</p>
+      <div id="l-codigo" class="placa-codigo"></div>
+      <p id="l-info" class="sub"></p>
+      <h3>Jogadores <span id="l-contagem"></span></h3>
+      <ul id="l-jogadores" class="jogadores"></ul>
+      <button id="btn-iniciar" class="btn grande hidden">Iniciar jogo</button>
+      <p id="l-espera" class="sub hidden">Aguardando o criador iniciar o jogo…</p>
+    </section>
+
+    <!-- Jogo -->
+    <section id="tela-jogo" class="tela hidden">
+      <div class="topo-jogo">
+        <span id="j-progresso"></span>
+        <span id="j-pontos" class="selo"></span>
+      </div>
+      <div class="barra"><div id="j-barra"></div></div>
+      <div class="tempo"><span id="j-tempo"></span></div>
+      <h2 id="j-pergunta" class="pergunta"></h2>
+      <div id="j-opcoes" class="opcoes"></div>
+      <p id="j-status" class="sub"></p>
+      <ol id="j-placar" class="placar hidden"></ol>
+    </section>
+
+    <!-- Final -->
+    <section id="tela-final" class="tela hidden">
+      <h2>Fim de jogo</h2>
+      <div id="f-podio" class="podio"></div>
+      <ol id="f-resto" class="placar"></ol>
+      <button id="btn-sair" class="btn grande">Voltar ao início</button>
+    </section>
+
+  </main>
+  <div id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
