@@ -72,3 +72,40 @@ h3 { font-size: 1.1rem; margin-top: 24px; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 
+/* ---------- formulários ---------- */
+label { display: block; font-weight: 700; font-size: .95rem; margin-bottom: 14px; }
+input[type="text"], input:not([type]), input[type="number"] {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 12px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--texto);
+  background: var(--painel);
+  border: 2px solid var(--linha);
+  border-radius: 8px;
+}
+input:focus { border-color: var(--amarelo); outline: none; }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.com-botao { display: flex; gap: 8px; align-items: flex-end; }
+.com-botao input { flex: 1; }
+.linha { display: flex; gap: 12px; justify-content: space-between; margin-top: 20px; }
+.linha .btn { flex: 1; }
+.erro { color: var(--coral); font-weight: 700; min-height: 1.4em; margin: 8px 0 0; }
+.codigo-input { text-transform: uppercase; letter-spacing: .25em; font-size: 1.4rem; text-align: center; }
+
+.card-pergunta {
+  background: var(--painel);
+  border-left: 6px solid var(--amarelo);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.card-pergunta h3 { margin-top: 0; }
+.linha-op { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-weight: 500; }
+.linha-op input[type="radio"] { width: 20px; height: 20px; accent-color: var(--verde); flex: none; }
+.linha-op input[type="text"], .linha-op input:not([type]) { margin: 0; }
+.dica { font-size: .85rem; color: var(--suave); margin: 0 0 10px; }
+.pontos-campo { max-width: 180px; margin: 8px 0 0; }
+
