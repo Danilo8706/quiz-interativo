@@ -248,3 +248,75 @@ $("form-entrar").addEventListener("submit", async (e) => {
     $("erro-entrar").textContent = err.message;
   }
 });
+
+/* ---------- conexão em tempo real ---------- */
+function entrarNaSala(code, pid) {
+  sessao = { code, pid };
+
+  sessionStorage.setItem(
+    "quiz-sessao",
+    JSON.stringify(sessao)
+  );
+
+  conectar();
+}
+
+function conectar() {
+  if (fonte) fonte.close();
+
+  fonte = new EventSource(
+    `/api/events?code=${encodeURIComponent(sessao.code)}&pid=${encodeURIComponent(sessao.pid)}`
+  );
+
+  fonte.onmessage = (ev) => {
+    estado = JSON.parse(ev.data);
+    renderizar();
+  };
+
+  fonte.onerror = () => {
+    if (fonte.readyState === EventSource.CLOSED) {
+      sair("A conexão com a sala foi encerrada.");
+    }
+  };
+}
+
+function sair(mensagem) {
+  if (fonte) fonte.close();
+
+  fonte = null;
+  sessao = null;
+  estado = null;
+
+  clearInterval(relogio);
+
+  sessionStorage.removeItem("quiz-sessao");
+
+  mostrar("home");
+
+  if (mensagem) aviso(mensagem);
+}
+
+$("btn-sair").onclick = () => sair();
+
+/* ---------- retomar sessão ao recarregar a página ---------- */
+$("e-codigo").addEventListener("input", (e) => {
+  e.target.value = e.target.value.toUpperCase();
+});
+
+$("c-codigo").addEventListener("input", (e) => {
+  e.target.value = e.target.value.toUpperCase();
+});
+
+try {
+  const salva = JSON.parse(
+    sessionStorage.getItem("quiz-sessao") || "null"
+  );
+
+  if (salva && salva.code && salva.pid) {
+    sessao = salva;
+    conectar();
+  }
+
+} catch {
+  sessionStorage.removeItem("quiz-sessao");
+}
