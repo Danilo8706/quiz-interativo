@@ -48,3 +48,27 @@ h3 { font-size: 1.1rem; margin-top: 24px; }
 .sub { color: var(--suave); margin: 0 0 20px; }
 .pilha { display: grid; gap: 12px; margin-top: 28px; }
 
+/* ---------- botões ---------- */
+.btn {
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--amarelo);
+  color: var(--escuro);
+  cursor: pointer;
+  box-shadow: 0 4px 0 #b8940f;
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:hover { transform: translateY(1px); box-shadow: 0 3px 0 #b8940f; }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 #b8940f; }
+.btn.sec { background: var(--painel-2); color: var(--texto); box-shadow: 0 4px 0 var(--linha); }
+.btn.sec:hover { box-shadow: 0 3px 0 var(--linha); }
+.btn.sec:active { box-shadow: 0 0 0 var(--linha); }
+.btn.grande { padding: 18px 24px; font-size: 1.25rem; width: 100%; }
+.btn.mini { padding: 8px 14px; font-size: .9rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
