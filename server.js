@@ -155,4 +155,97 @@ function nextQuestion(room) {
   } else {
     startQuestion(room);
   }
-}
+}/* ---------- API ---------- */
+const handlers = {
+  create(b) {
+    const code = normCode(b.code);
+    if (code.length < 3 || code.length > 10) {
+      throw new HttpError(400, "O código deve ter de 3 a 10 letras ou números.");
+    }
+    if (rooms.has(code)) throw new HttpError(409, "Já existe uma sala com esse código.");
+
+    const name = cleanText(b.name, 20);
+    if (!name) throw new HttpError(400, "Informe o seu nome.");
+    const maxPlayers = toInt(b.maxPlayers, 1, 50, "A quantidade de jogadores");
+    const time = toInt(b.time, 5, 300, "O tempo por pergunta");
+
+    if (!Array.isArray(b.questions) || b.questions.length < 1 || b.questions.length > 50) {
+      throw new HttpError(400, "Crie de 1 a 50 perguntas.");
+    }
+    const questions = b.questions.map((q, i) => {
+      const n = i + 1;
+      const text = cleanText(q.text, 200);
+      if (!text) throw new HttpError(400, `Pergunta ${n}: escreva o enunciado.`);
+      if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) {
+        throw new HttpError(400, `Pergunta ${n}: use de 2 a 6 respostas.`);
+      }
+      const options = q.options.map((o) => cleanText(o, 100));
+      if (options.some((o) => !o)) throw new HttpError(400, `Pergunta ${n}: há resposta vazia.`);
+      const correct = toInt(q.correct, 0, options.length - 1, `Pergunta ${n}: a resposta certa`);
+      const points = toInt(q.points, 0, 10000, `Pergunta ${n}: os pontos`);
+      return { text, options, correct, points };
+    });
+
+    const hostId = newId();
+    const room = {
+      code,
+      hostId,
+      maxPlayers,
+      time,
+      questions,
+      status: "lobby",
+      qIndex: 0,
+      qEnd: 0,
+      timer: null,
+      last: Date.now(),
+      clients: new Map(),
+      players: new Map(),
+    };
+    room.players.set(hostId, { id: hostId, name, score: 0, answer: null, gain: 0 });
+    rooms.set(code, room);
+    return { code, pid: hostId };
+  },
+
+  join(b) {
+    const room = getRoom(b.code);
+    if (room.status !== "lobby") throw new HttpError(409, "O jogo desta sala já começou.");
+    if (room.players.size >= room.maxPlayers) throw new HttpError(409, "A sala está cheia.");
+    const name = cleanText(b.name, 20);
+    if (!name) throw new HttpError(400, "Escolha um nome.");
+    const taken = [...room.players.values()].some(
+      (p) => p.name.toLowerCase() === name.toLowerCase()
+    );
+    if (taken) throw new HttpError(409, "Esse nome já está em uso na sala.");
+
+    const pid = newId();
+    room.players.set(pid, { id: pid, name, score: 0, answer: null, gain: 0 });
+    broadcast(room);
+    return { code: room.code, pid };
+  },
+
+  start(b) {
+    const room = getRoom(b.code);
+    getPlayer(room, b.pid);
+    if (b.pid !== room.hostId) throw new HttpError(403, "Só o criador pode iniciar o jogo.");
+    if (room.status !== "lobby") throw new HttpError(409, "O jogo já começou.");
+    startQuestion(room);
+    return { ok: true };
+  },
+
+  answer(b) {
+    const room = getRoom(b.code);
+    const player = getPlayer(room, b.pid);
+    if (room.status !== "question" || Date.now() > room.qEnd + 500) {
+      throw new HttpError(409, "O tempo desta pergunta acabou.");
+    }
+    if (player.answer !== null) throw new HttpError(409, "Você já respondeu.");
+    const q = room.questions[room.qIndex];
+    const choice = toInt(b.choice, 0, q.options.length - 1, "A resposta");
+    player.answer = choice;
+
+    const everyone = [...room.players.values()].every((p) => p.answer !== null);
+    if (everyone) reveal(room);
+    else broadcast(room);
+    return { ok: true };
+  },
+};
