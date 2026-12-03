@@ -80,3 +80,133 @@ function gerarCodigo() {
 
 $("btn-gerar").onclick = () =>
   ($("c-codigo").value = gerarCodigo());
+
+/* ---------- criar sala: editor de perguntas ---------- */
+function criarBlocoPergunta(n) {
+  const card = el("div", "card-pergunta");
+  card.appendChild(el("h3", "", `Pergunta ${n}`));
+
+  const lblTexto = el("label", "", "Enunciado");
+  const texto = el("input");
+  texto.className = "q-texto";
+  texto.maxLength = 200;
+
+  lblTexto.appendChild(texto);
+  card.appendChild(lblTexto);
+
+  card.appendChild(
+    el(
+      "p",
+      "dica",
+      "Escreva as respostas e marque a certa. Deixe em branco as que não usar (mínimo 2)."
+    )
+  );
+
+  for (let i = 0; i < 4; i++) {
+    const linha = el("div", "linha-op");
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "certa-" + n;
+    radio.title = "Marcar como resposta certa";
+    radio.setAttribute(
+      "aria-label",
+      `Resposta ${LETRAS[i]} é a certa`
+    );
+
+    const campo = el("input");
+    campo.className = "q-op";
+    campo.maxLength = 100;
+    campo.placeholder = `Resposta ${LETRAS[i]}`;
+
+    linha.append(radio, campo);
+    card.appendChild(linha);
+  }
+
+  const lblPts = el("label", "pontos-campo", "Pontos por acerto");
+  const pts = document.createElement("input");
+
+  pts.type = "number";
+  pts.className = "q-pontos";
+  pts.min = 0;
+  pts.max = 10000;
+  pts.value = 100;
+
+  lblPts.appendChild(pts);
+  card.appendChild(lblPts);
+
+  return card;
+}
+
+function ajustarPerguntas() {
+  const lista = $("lista-perguntas");
+  let qtd = parseInt($("c-qtd").value, 10);
+
+  if (!Number.isInteger(qtd)) return;
+
+  qtd = Math.max(1, Math.min(50, qtd));
+
+  while (lista.children.length < qtd) {
+    lista.appendChild(
+      criarBlocoPergunta(lista.children.length + 1)
+    );
+  }
+
+  while (lista.children.length > qtd) {
+    lista.removeChild(lista.lastChild);
+  }
+}
+
+$("c-qtd").addEventListener("input", ajustarPerguntas);
+
+function coletarPerguntas() {
+  const blocos = [...$("lista-perguntas").children];
+
+  return blocos.map((bloco, idx) => {
+    const n = idx + 1;
+    const texto = bloco.querySelector(".q-texto").value.trim();
+
+    if (!texto) {
+      throw new Error(`Pergunta ${n}: escreva o enunciado.`);
+    }
+
+    const linhas = [...bloco.querySelectorAll(".linha-op")];
+    const options = [];
+    let correct = -1;
+
+    for (const linha of linhas) {
+      const valor = linha.querySelector(".q-op").value.trim();
+      const marcada = linha.querySelector("input[type=radio]").checked;
+
+      if (valor) {
+        options.push(valor);
+
+        if (marcada) correct = options.length - 1;
+      } else if (marcada) {
+        throw new Error(
+          `Pergunta ${n}: a resposta marcada como certa está vazia.`
+        );
+      }
+    }
+
+    if (options.length < 2) {
+      throw new Error(`Pergunta ${n}: preencha pelo menos 2 respostas.`);
+    }
+
+    if (correct < 0) {
+      throw new Error(`Pergunta ${n}: marque qual resposta é a certa.`);
+    }
+
+    const points = parseInt(
+      bloco.querySelector(".q-pontos").value,
+      10
+    );
+
+    return {
+      text: texto,
+      options,
+      correct,
+      points: Number.isInteger(points) ? points : 100,
+    };
+  });
+}
