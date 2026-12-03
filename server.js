@@ -303,4 +303,18 @@ const server = http.createServer(async (req, res) => {
     console.error(err);
     sendJson(res, 500, { error: "Erro interno do servidor." });
   }
-});
+});// Mantém as conexões vivas e apaga salas abandonadas
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms) {
+    for (const res of room.clients.values()) res.write(": ping\n\n");
+    const limit = room.status === "finished" ? 10 * 60 * 1000 : 2 * 60 * 60 * 1000;
+    if (now - room.last > limit) {
+      clearTimeout(room.timer);
+      for (const res of room.clients.values()) res.end();
+      rooms.delete(code);
+    }
+  }
+}, 20000);
+
+server.listen(PORT, () => console.log(`Quiz rodando em http://localhost:${PORT}`));
