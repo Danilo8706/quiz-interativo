@@ -6,7 +6,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const PORT = process.env.PORT || 3000;
-const PUBLIC = path.join(__dirname, "public");
+const PUBLIC = __dirname;
 const REVEAL_MS = 4000; // tempo mostrando a resposta certa entre perguntas
 
 const rooms = new Map();
