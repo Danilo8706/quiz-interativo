@@ -210,3 +210,41 @@ function coletarPerguntas() {
     };
   });
 }
+$("form-criar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("erro-criar").textContent = "";
+
+  try {
+    const corpo = {
+      name: $("c-nome").value,
+      code: $("c-codigo").value,
+      maxPlayers: Number($("c-max").value),
+      time: Number($("c-tempo").value),
+      questions: coletarPerguntas(),
+    };
+
+    const r = await api("create", corpo);
+    entrarNaSala(r.code, r.pid);
+
+  } catch (err) {
+    $("erro-criar").textContent = err.message;
+  }
+});
+
+/* ---------- entrar em sala ---------- */
+$("form-entrar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("erro-entrar").textContent = "";
+
+  try {
+    const r = await api("join", {
+      code: $("e-codigo").value,
+      name: $("e-nome").value,
+    });
+
+    entrarNaSala(r.code, r.pid);
+
+  } catch (err) {
+    $("erro-entrar").textContent = err.message;
+  }
+});
